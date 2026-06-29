@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Nova To-Do App</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  background: linear-gradient(135deg, #0f172a, #1e293b);
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+.container {
+  width: 420px;
+  background: rgba(255,255,255,0.06);
+  padding: 20px;
+  border-radius: 20px;
+  box-shadow: 0 0 25px rgba(0,0,0,0.4);
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 15px;
+  letter-spacing: 2px;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+input {
+  padding: 10px;
+  border: none;
+  border-radius: 10px;
+  outline: none;
+}
+
+button {
+  padding: 10px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: bold;
+  background: #22c55e;
+  color: white;
+  transition: 0.2s;
+}
+
+button:hover {
+  transform: scale(1.03);
+}
+
+.task {
+  background: rgba(255,255,255,0.08);
+  padding: 10px;
+  margin-top: 10px;
+  border-radius: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.task.completed {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+.actions button {
+  margin-left: 5px;
+  padding: 5px 8px;
+  font-size: 12px;
+}
+
+.edit { background: #3b82f6; }
+.delete { background: #ef4444; }
+.done { background: #f59e0b; }
+
+.date {
+  font-size: 12px;
+  opacity: 0.8;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>TO-DO APP</h1>
+
+  <div class="input-group">
+    <input type="text" id="taskInput" placeholder="Enter task"/>
+    <input type="datetime-local" id="taskTime"/>
+    <button onclick="addTask()">Add Task</button>
+  </div>
+
+  <div id="taskList"></div>
+</div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+function save() {
+  localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function renderTasks() {
+  const list = document.getElementById("taskList");
+  list.innerHTML = "";
+
+  tasks.forEach((task, index) => {
+    const div = document.createElement("div");
+    div.className = "task" + (task.completed ? " completed" : "");
+
+    div.innerHTML = `
+      <div>
+        <div><b>${task.text}</b></div>
+        <div class="date">📅 ${task.time || "No date set"}</div>
+      </div>
+
+      <div class="actions">
+        <button class="done" onclick="toggle(${index})">✔</button>
+        <button class="edit" onclick="editTask(${index})">✏</button>
+        <button class="delete" onclick="deleteTask(${index})">🗑</button>
+      </div>
+    `;
+
+    list.appendChild(div);
+  });
+
+  save();
+}
+
+function addTask() {
+  const text = document.getElementById("taskInput").value;
+  const time = document.getElementById("taskTime").value;
+
+  if (!text) return;
+
+  tasks.push({
+    text,
+    time,
+    completed: false
+  });
+
+  document.getElementById("taskInput").value = "";
+  document.getElementById("taskTime").value = "";
+
+  renderTasks();
+}
+
+function toggle(i) {
+  tasks[i].completed = !tasks[i].completed;
+  renderTasks();
+}
+
+function deleteTask(i) {
+  tasks.splice(i, 1);
+  renderTasks();
+}
+
+function editTask(i) {
+  const newText = prompt("Edit task:", tasks[i].text);
+  if (newText !== null) {
+    tasks[i].text = newText;
+    renderTasks();
+  }
+}
+
+renderTasks();
+</script>
+
+</body>
+</html>
